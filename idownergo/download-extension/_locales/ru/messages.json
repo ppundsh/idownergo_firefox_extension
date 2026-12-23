@@ -22,5 +22,33 @@
 	"installDialogCloseBtn": {
 		"message": "Отмена",
 		"description": "Install dialog: close button label"
+	},
+	"invalidUrlTitle": {
+		"message": "Страница не поддерживается",
+		"description": "Failure dialog: heading shown when the page address is not supported"
+	},
+	"invalidUrlDesc": {
+		"message": "Адрес этой страницы нельзя отправить в настольное приложение.",
+		"description": "Failure dialog: body text shown when the page address is not supported"
+	},
+	"nativeErrorTitle": {
+		"message": "Нет успешного ответа от настольного приложения",
+		"description": "Failure dialog: heading shown when the desktop app does not respond or reports an error"
+	},
+	"nativeErrorDesc": {
+		"message": "Настольное приложение не ответило или сообщило об ошибке. Убедитесь, что оно установлено, и повторите попытку.",
+		"description": "Failure dialog: body text asking the user to check that the desktop app is installed"
+	},
+	"failureDialogCloseBtn": {
+		"message": "Закрыть",
+		"description": "Failure dialog: close button label"
+	},
+	"downloadBtnLabel": {
+		"message": "Скачать",
+		"description": "Floating button: label"
+	},
+	"watchBtnTitle": {
+		"message": "Скачать с помощью iDownerGo",
+		"description": "Watch page button: tooltip and accessible name"
 	}
 }

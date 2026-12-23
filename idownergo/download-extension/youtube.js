@@ -19,6 +19,8 @@ function injectWatchBtnStyle() {
             width: 36px !important;
             height: 36px !important;
             min-width: 36px !important;
+            flex-shrink: 0 !important;
+            align-self: center !important;
             padding: 0 !important;
             margin: 0 6px 0 0 !important;
             cursor: pointer !important;
@@ -55,18 +57,27 @@ function injectWatchBtnStyle() {
     document.head.appendChild(styleEl);
 }
 
+function createDownloadIcon() {
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("aria-hidden", "true");
+
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", "M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z");
+    svg.appendChild(path);
+    return svg;
+}
+
 function createWatchBtn() {
     const btn = document.createElement("button");
     btn.id = nsId("itdl-watch-btn");
     btn.type = "button";
-    btn.setAttribute("title", "Download with iDownerGo");
-    btn.setAttribute("aria-label", "Download with iDownerGo");
-
-    btn.innerHTML = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-            <path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/>
-        </svg>
-    `;
+    const title = getMessage("watchBtnTitle", "Download with iDownerGo");
+    btn.setAttribute("title", title);
+    btn.setAttribute("aria-label", title);
+    btn.appendChild(createDownloadIcon());
 
     btn.addEventListener("click", (e) => {
         e.preventDefault();
@@ -77,70 +88,76 @@ function createWatchBtn() {
     return btn;
 }
 
-function tryInjectWatchBtn() {
-    const watchBtnId = nsId("itdl-watch-btn");
-    const floatBtnId = nsId("itdl-btn");
+const ROW_SELECTOR = "#above-the-fold #top-level-buttons-computed";
+const SYNC_DELAY_MS = 300;
 
-    if (window.location.pathname !== "/watch") return;
-    if (document.getElementById(watchBtnId)) return;
+// The only observer. It is connected on /watch only.
+const pageObserver = new MutationObserver(scheduleSync);
+let syncTimer = null;
 
-    const container = document.querySelector("#above-the-fold #top-level-buttons-computed");
-    if (!container) return;
-
-    const floatBtn = document.getElementById(floatBtnId);
-    if (floatBtn) {
-        floatBtn.remove();
-    }
-
-    injectWatchBtnStyle();
-    container.insertBefore(createWatchBtn(), container.firstChild);
+// A pending run is not postponed, so a page that keeps changing cannot delay it forever.
+function scheduleSync() {
+    if (syncTimer === null) syncTimer = setTimeout(syncPage, SYNC_DELAY_MS);
 }
 
-let previousHref = null;
-function handleUrlChange() {
-    const currentHref = window.location.href;
-    if (currentHref === previousHref) return;
-    previousHref = currentHref;
+function removeById(id) {
+    document.getElementById(id)?.remove();
+}
 
-    const watchBtnId = nsId("itdl-watch-btn");
-    const floatBtnId = nsId("itdl-btn");
+// The button is a sibling in front of the row: the row's children stay as YouTube made them.
+function placeWatchBtn(row) {
+    const existing = document.getElementById(nsId("itdl-watch-btn"));
+    // Anything that sits between the button and the row is left there, to avoid a fight over the place.
+    for (let node = existing?.nextElementSibling; node; node = node.nextElementSibling) {
+        if (node === row) return;
+    }
+    injectWatchBtnStyle();
+    row.parentNode.insertBefore(existing ?? createWatchBtn(), row);
+}
 
-    if (window.location.pathname === "/watch") {
-        const floatBtn = document.getElementById(floatBtnId);
-        if (floatBtn) floatBtn.remove();
-        const watchBtn = document.getElementById(watchBtnId);
-        if (watchBtn) watchBtn.remove();
-        tryInjectWatchBtn();
-    } else if (currentHref.indexOf("/shorts/") !== -1) {
-        const watchBtn = document.getElementById(watchBtnId);
-        if (watchBtn) watchBtn.remove();
-        const floatBtn = document.getElementById(floatBtnId);
-        if (floatBtn) floatBtn.remove();
+function syncWatchPage() {
+    removeById(nsId("itdl-btn"));
+    // Disconnected first, so that our own changes are not reported back.
+    pageObserver.disconnect();
+
+    const row = document.querySelector(ROW_SELECTOR);
+    if (!row) {
+        pageObserver.observe(document.body, { childList: true, subtree: true });
+        return;
+    }
+    placeWatchBtn(row);
+
+    // Watched: the children of the row's container and of every ancestor of that container. An observer
+    // does not report the removal of its own target, but replacing the row, the container or any
+    // ancestor changes the child list of a node in this chain. Changes deeper in the page are ignored.
+    for (let node = row.parentNode; node && node !== document; node = node.parentNode) {
+        pageObserver.observe(node, { childList: true });
+    }
+}
+
+// Brings the page to the state that belongs to the current address. Safe to run at any time.
+function syncPage() {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+
+    const { pathname } = window.location;
+    if (pathname === "/watch") {
+        syncWatchPage();
+        return;
+    }
+
+    pageObserver.disconnect();
+    removeById(nsId("itdl-watch-btn"));
+    if (pathname.startsWith("/shorts/")) {
         createDlBtn();
     } else {
-        const watchBtn = document.getElementById(watchBtnId);
-        if (watchBtn) watchBtn.remove();
-        const floatBtn = document.getElementById(floatBtnId);
-        if (floatBtn) floatBtn.remove();
+        removeById(nsId("itdl-btn"));
     }
 }
 
-// Initial injection
-handleUrlChange();
-tryInjectWatchBtn();
+syncPage();
 
-// Observe YouTube DOM changes (SPA player navigation)
-let watchDebounceTimer = null;
-if (document.body) {
-    const observer = new MutationObserver(() => {
-        if (watchDebounceTimer) clearTimeout(watchDebounceTimer);
-        watchDebounceTimer = setTimeout(() => {
-            tryInjectWatchBtn();
-        }, 300);
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-}
-
-window.addEventListener("yt-navigate-finish", handleUrlChange);
-window.addEventListener("popstate", handleUrlChange);
-setInterval(handleUrlChange, 500);
+// YouTube changes pages without loading a new document. Its own event is caught in the capture phase,
+// which works whether it is dispatched on the window or anywhere inside the page.
+window.addEventListener("yt-navigate-finish", syncPage, true);
+window.addEventListener("popstate", syncPage);

@@ -31,9 +31,13 @@
 #### 步驟 1：註冊本機原生通訊主機 (Native Messaging Host)
 因為 Firefox 具有嚴格的安全沙箱機制，擴充功能無法直接呼叫外部 EXE，必須在 Windows 登錄檔登記原生通訊設定：
 
-1. 下載本專案或 Release 中的 `install_host.bat`。
-2. 雙擊執行 `install_host.bat`（或以管理員身分執行）。
-3. 腳本會自動偵測本機 `%LOCALAPPDATA%\MediaBridge\idownergo` 的安裝路徑並註冊至 `HKCU\Software\Mozilla\NativeMessagingHosts\com.idownergo.bridge`。
+1. 從 [Releases](https://github.com/ppundsh/idownergo_firefox_extension/releases) 下載 `install_host.bat`。安裝只需要此檔案與步驟 2 的 `idownergo-firefox.xpi`。
+2. 雙擊執行 `install_host.bat`，不需要管理員權限。
+3. 腳本會確認 `%LOCALAPPDATA%\MediaBridge\idownergo` 中的桌面版服務元件，將設定檔寫入 `%LOCALAPPDATA%\idownergo-firefox\native_host_manifest.json`，並註冊至 `HKCU\Software\Mozilla\NativeMessagingHosts\com.idownergo.bridge`。任何一步失敗時會顯示原因。
+
+執行完成後，可以移動或刪除 `install_host.bat`。
+
+**既有使用者**：v1.0.0 的腳本將設定檔寫在腳本所在的資料夾。請以新版 `install_host.bat` 重新執行一次，之後即可刪除舊的 `install_host.bat` 與同資料夾中的 `native_host_manifest.json`。
 
 #### 步驟 2：安裝 Firefox 擴充功能
 
@@ -43,6 +47,8 @@
   1. 開啟 Firefox，在網址列前往 `about:debugging#/runtime/this-firefox`。
   2. 點擊 **「載入暫時附加元件…」**。
   3. 選取本專案目錄中的 `idownergo/download-extension/manifest.json` 或 `release/idownergo-firefox.xpi`。
+
+**既有使用者**：若圖示收在擴充功能面板，可自行將圖示釘選到工具列，才看得到傳送失敗時的徽章。
 
 ---
 
@@ -73,9 +79,13 @@ This project is an unofficial Mozilla Firefox extension (Manifest V3) ported fro
 #### Step 1: Register Native Messaging Host
 Due to Firefox sandbox restrictions, the extension communicates with the desktop app via Native Messaging:
 
-1. Download `install_host.bat` from this repository or from the [Releases](https://github.com/ppundsh/idownergo_firefox_extension/releases) page.
-2. Double-click `install_host.bat` to run.
-3. The script automatically detects the local installation under `%LOCALAPPDATA%\MediaBridge\idownergo` and registers the registry key at `HKCU\Software\Mozilla\NativeMessagingHosts\com.idownergo.bridge`.
+1. Download `install_host.bat` from the [Releases](https://github.com/ppundsh/idownergo_firefox_extension/releases) page. Installation needs only this file and the `idownergo-firefox.xpi` from Step 2.
+2. Double-click `install_host.bat` to run it. Administrator rights are not required.
+3. The script checks for the desktop app's service component under `%LOCALAPPDATA%\MediaBridge\idownergo`, writes the host manifest to `%LOCALAPPDATA%\idownergo-firefox\native_host_manifest.json`, and registers it at `HKCU\Software\Mozilla\NativeMessagingHosts\com.idownergo.bridge`. If any step fails, it shows the reason.
+
+After it finishes, `install_host.bat` can be moved or deleted.
+
+**Existing users**: the v1.0.0 script wrote the manifest to the folder containing the script. Run the new `install_host.bat` once; you can then delete the old `install_host.bat` and the `native_host_manifest.json` next to it.
 
 #### Step 2: Install the Firefox Extension
 
@@ -85,6 +95,8 @@ Due to Firefox sandbox restrictions, the extension communicates with the desktop
   1. Open Firefox and navigate to `about:debugging#/runtime/this-firefox`.
   2. Click **"Load Temporary Add-on..."**.
   3. Select `idownergo/download-extension/manifest.json` or `release/idownergo-firefox.xpi`.
+
+**Existing users**: if the icon is in the extensions panel, pin it to the toolbar to see the badge shown when sending fails.
 
 ---
 

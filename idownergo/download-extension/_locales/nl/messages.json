@@ -22,5 +22,33 @@
 	"installDialogCloseBtn": {
 		"message": "Annuleren",
 		"description": "Install dialog: close button label"
+	},
+	"invalidUrlTitle": {
+		"message": "Pagina niet ondersteund",
+		"description": "Failure dialog: heading shown when the page address is not supported"
+	},
+	"invalidUrlDesc": {
+		"message": "Het adres van deze pagina kan niet naar de desktop-app worden verzonden.",
+		"description": "Failure dialog: body text shown when the page address is not supported"
+	},
+	"nativeErrorTitle": {
+		"message": "Geen geslaagd antwoord van de desktop-app",
+		"description": "Failure dialog: heading shown when the desktop app does not respond or reports an error"
+	},
+	"nativeErrorDesc": {
+		"message": "De desktop-app heeft niet gereageerd of heeft een fout gemeld. Controleer of de desktop-app is geïnstalleerd en probeer het opnieuw.",
+		"description": "Failure dialog: body text asking the user to check that the desktop app is installed"
+	},
+	"failureDialogCloseBtn": {
+		"message": "Sluiten",
+		"description": "Failure dialog: close button label"
+	},
+	"downloadBtnLabel": {
+		"message": "Downloaden",
+		"description": "Floating button: label"
+	},
+	"watchBtnTitle": {
+		"message": "Downloaden met iDownerGo",
+		"description": "Watch page button: tooltip and accessible name"
 	}
 }

@@ -22,5 +22,33 @@
 	"installDialogCloseBtn": {
 		"message": "रद्द करें",
 		"description": "Install dialog: close button label"
+	},
+	"invalidUrlTitle": {
+		"message": "यह पेज समर्थित नहीं है",
+		"description": "Failure dialog: heading shown when the page address is not supported"
+	},
+	"invalidUrlDesc": {
+		"message": "इस पेज का पता डेस्कटॉप ऐप को नहीं भेजा जा सकता।",
+		"description": "Failure dialog: body text shown when the page address is not supported"
+	},
+	"nativeErrorTitle": {
+		"message": "डेस्कटॉप ऐप से सफल प्रतिक्रिया नहीं मिली",
+		"description": "Failure dialog: heading shown when the desktop app does not respond or reports an error"
+	},
+	"nativeErrorDesc": {
+		"message": "डेस्कटॉप ऐप ने प्रतिक्रिया नहीं दी या त्रुटि की सूचना दी। कृपया सुनिश्चित करें कि डेस्कटॉप ऐप इंस्टॉल है, फिर दोबारा प्रयास करें।",
+		"description": "Failure dialog: body text asking the user to check that the desktop app is installed"
+	},
+	"failureDialogCloseBtn": {
+		"message": "बंद करें",
+		"description": "Failure dialog: close button label"
+	},
+	"downloadBtnLabel": {
+		"message": "डाउनलोड करें",
+		"description": "Floating button: label"
+	},
+	"watchBtnTitle": {
+		"message": "iDownerGo से डाउनलोड करें",
+		"description": "Watch page button: tooltip and accessible name"
 	}
 }

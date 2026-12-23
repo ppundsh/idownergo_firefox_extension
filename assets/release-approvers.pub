@@ -1,0 +1,11 @@
+# iDownerGo Firefox Extension release approvers — maintainer YubiKey public keys.
+#
+# .github/workflows/release.yml only creates a draft release for a tag signed by one of these keys.
+# The maintainer then checks the draft on GitHub and publishes it.
+#
+# One key per line: the Ed25519 public value of the GnuPG key on the YubiKey's OpenPGP applet,
+# as exported by `gpg --export-ssh-key <KEYID>!`, prefixed with "openpgp":
+#   openpgp ssh-ed25519 AAAAC3Nz... openpgp:0x0123456789ABCDEF (YubiKey OpenPGP)
+#
+# Plain software keys are never accepted. Keep e-mail addresses out of this file.
+openpgp ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJh30x3wfYCxaZamBHE0i2Gy7npw9+n0EJxR8i8UxjkY openpgp:0x411F3603EC032043 (YubiKey OpenPGP)

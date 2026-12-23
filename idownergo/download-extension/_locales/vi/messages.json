@@ -22,5 +22,33 @@
 	"installDialogCloseBtn": {
 		"message": "Hủy",
 		"description": "Install dialog: close button label"
+	},
+	"invalidUrlTitle": {
+		"message": "Trang không được hỗ trợ",
+		"description": "Failure dialog: heading shown when the page address is not supported"
+	},
+	"invalidUrlDesc": {
+		"message": "Không thể gửi địa chỉ của trang này đến ứng dụng máy tính.",
+		"description": "Failure dialog: body text shown when the page address is not supported"
+	},
+	"nativeErrorTitle": {
+		"message": "Không có phản hồi thành công từ ứng dụng máy tính",
+		"description": "Failure dialog: heading shown when the desktop app does not respond or reports an error"
+	},
+	"nativeErrorDesc": {
+		"message": "Ứng dụng máy tính không phản hồi hoặc đã báo lỗi. Vui lòng kiểm tra ứng dụng đã được cài đặt, sau đó thử lại.",
+		"description": "Failure dialog: body text asking the user to check that the desktop app is installed"
+	},
+	"failureDialogCloseBtn": {
+		"message": "Đóng",
+		"description": "Failure dialog: close button label"
+	},
+	"downloadBtnLabel": {
+		"message": "Tải xuống",
+		"description": "Floating button: label"
+	},
+	"watchBtnTitle": {
+		"message": "Tải xuống bằng iDownerGo",
+		"description": "Watch page button: tooltip and accessible name"
 	}
 }

@@ -22,5 +22,33 @@
 	"installDialogCloseBtn": {
 		"message": "取消",
 		"description": "Install dialog: close button label"
+	},
+	"invalidUrlTitle": {
+		"message": "不支持此页面",
+		"description": "Failure dialog: heading shown when the page address is not supported"
+	},
+	"invalidUrlDesc": {
+		"message": "此页面的网址无法发送到桌面应用。",
+		"description": "Failure dialog: body text shown when the page address is not supported"
+	},
+	"nativeErrorTitle": {
+		"message": "桌面应用未成功响应",
+		"description": "Failure dialog: heading shown when the desktop app does not respond or reports an error"
+	},
+	"nativeErrorDesc": {
+		"message": "桌面应用没有响应或报告了错误。请确认已安装桌面应用，然后重试。",
+		"description": "Failure dialog: body text asking the user to check that the desktop app is installed"
+	},
+	"failureDialogCloseBtn": {
+		"message": "关闭",
+		"description": "Failure dialog: close button label"
+	},
+	"downloadBtnLabel": {
+		"message": "下载",
+		"description": "Floating button: label"
+	},
+	"watchBtnTitle": {
+		"message": "使用 iDownerGo 下载",
+		"description": "Watch page button: tooltip and accessible name"
 	}
 }

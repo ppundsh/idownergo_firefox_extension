@@ -1,3 +1,15 @@
+# --- dev-standards ---
+.env
+.env.*
+!.env.example
+private/
+dist/
+checks.log
+.ds-runner/
+commit_message.txt
+*.key
+*.pem
+
 # Proprietary desktop binaries
 idownergo/service/
 *.exe
@@ -9,3 +21,6 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+
+# Node dependencies
+node_modules/

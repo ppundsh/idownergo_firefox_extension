@@ -22,5 +22,33 @@
 	"installDialogCloseBtn": {
 		"message": "İptal",
 		"description": "Install dialog: close button label"
+	},
+	"invalidUrlTitle": {
+		"message": "Sayfa Desteklenmiyor",
+		"description": "Failure dialog: heading shown when the page address is not supported"
+	},
+	"invalidUrlDesc": {
+		"message": "Bu sayfanın adresi masaüstü uygulamasına gönderilemez.",
+		"description": "Failure dialog: body text shown when the page address is not supported"
+	},
+	"nativeErrorTitle": {
+		"message": "Masaüstü Uygulamasından Başarılı Yanıt Alınamadı",
+		"description": "Failure dialog: heading shown when the desktop app does not respond or reports an error"
+	},
+	"nativeErrorDesc": {
+		"message": "Masaüstü uygulaması yanıt vermedi veya bir hata bildirdi. Lütfen uygulamanın yüklü olduğundan emin olup yeniden deneyin.",
+		"description": "Failure dialog: body text asking the user to check that the desktop app is installed"
+	},
+	"failureDialogCloseBtn": {
+		"message": "Kapat",
+		"description": "Failure dialog: close button label"
+	},
+	"downloadBtnLabel": {
+		"message": "İndir",
+		"description": "Floating button: label"
+	},
+	"watchBtnTitle": {
+		"message": "iDownerGo ile indir",
+		"description": "Watch page button: tooltip and accessible name"
 	}
 }

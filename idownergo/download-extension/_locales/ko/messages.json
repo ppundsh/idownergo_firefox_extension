@@ -22,5 +22,33 @@
 	"installDialogCloseBtn": {
 		"message": "취소",
 		"description": "Install dialog: close button label"
+	},
+	"invalidUrlTitle": {
+		"message": "지원되지 않는 페이지",
+		"description": "Failure dialog: heading shown when the page address is not supported"
+	},
+	"invalidUrlDesc": {
+		"message": "이 페이지의 주소는 데스크톱 앱으로 보낼 수 없습니다.",
+		"description": "Failure dialog: body text shown when the page address is not supported"
+	},
+	"nativeErrorTitle": {
+		"message": "데스크톱 앱의 정상 응답 없음",
+		"description": "Failure dialog: heading shown when the desktop app does not respond or reports an error"
+	},
+	"nativeErrorDesc": {
+		"message": "데스크톱 앱이 응답하지 않거나 오류를 보고했습니다. 데스크톱 앱이 설치되어 있는지 확인한 후 다시 시도하세요.",
+		"description": "Failure dialog: body text asking the user to check that the desktop app is installed"
+	},
+	"failureDialogCloseBtn": {
+		"message": "닫기",
+		"description": "Failure dialog: close button label"
+	},
+	"downloadBtnLabel": {
+		"message": "다운로드",
+		"description": "Floating button: label"
+	},
+	"watchBtnTitle": {
+		"message": "iDownerGo로 다운로드",
+		"description": "Watch page button: tooltip and accessible name"
 	}
 }

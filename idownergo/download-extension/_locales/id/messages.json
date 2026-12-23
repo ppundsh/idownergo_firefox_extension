@@ -22,5 +22,33 @@
 	"installDialogCloseBtn": {
 		"message": "Batal",
 		"description": "Install dialog: close button label"
+	},
+	"invalidUrlTitle": {
+		"message": "Halaman Tidak Didukung",
+		"description": "Failure dialog: heading shown when the page address is not supported"
+	},
+	"invalidUrlDesc": {
+		"message": "Alamat halaman ini tidak dapat dikirim ke aplikasi desktop.",
+		"description": "Failure dialog: body text shown when the page address is not supported"
+	},
+	"nativeErrorTitle": {
+		"message": "Tidak Ada Respons Berhasil dari Aplikasi Desktop",
+		"description": "Failure dialog: heading shown when the desktop app does not respond or reports an error"
+	},
+	"nativeErrorDesc": {
+		"message": "Aplikasi desktop tidak merespons atau melaporkan kesalahan. Pastikan aplikasi desktop sudah terpasang, lalu coba lagi.",
+		"description": "Failure dialog: body text asking the user to check that the desktop app is installed"
+	},
+	"failureDialogCloseBtn": {
+		"message": "Tutup",
+		"description": "Failure dialog: close button label"
+	},
+	"downloadBtnLabel": {
+		"message": "Unduh",
+		"description": "Floating button: label"
+	},
+	"watchBtnTitle": {
+		"message": "Unduh dengan iDownerGo",
+		"description": "Watch page button: tooltip and accessible name"
 	}
 }

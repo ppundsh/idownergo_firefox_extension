@@ -22,5 +22,33 @@
 	"installDialogCloseBtn": {
 		"message": "Close",
 		"description": "Install dialog: close button label"
+	},
+	"invalidUrlTitle": {
+		"message": "Page Not Supported",
+		"description": "Failure dialog: heading shown when the page address is not supported"
+	},
+	"invalidUrlDesc": {
+		"message": "This page address cannot be sent to the desktop application.",
+		"description": "Failure dialog: body text shown when the page address is not supported"
+	},
+	"nativeErrorTitle": {
+		"message": "No Successful Response from the Desktop App",
+		"description": "Failure dialog: heading shown when the desktop app does not respond or reports an error"
+	},
+	"nativeErrorDesc": {
+		"message": "The desktop application did not respond or reported an error. Please make sure it is installed, then try again.",
+		"description": "Failure dialog: body text asking the user to check that the desktop app is installed"
+	},
+	"failureDialogCloseBtn": {
+		"message": "Close",
+		"description": "Failure dialog: close button label"
+	},
+	"downloadBtnLabel": {
+		"message": "Download",
+		"description": "Floating button: label"
+	},
+	"watchBtnTitle": {
+		"message": "Download with iDownerGo",
+		"description": "Watch page button: tooltip and accessible name"
 	}
 }

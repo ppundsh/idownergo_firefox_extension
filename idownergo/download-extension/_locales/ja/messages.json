@@ -22,5 +22,33 @@
 	"installDialogCloseBtn": {
 		"message": "キャンセル",
 		"description": "Install dialog: close button label"
+	},
+	"invalidUrlTitle": {
+		"message": "このページには対応していません",
+		"description": "Failure dialog: heading shown when the page address is not supported"
+	},
+	"invalidUrlDesc": {
+		"message": "このページのアドレスはデスクトップアプリに送信できません。",
+		"description": "Failure dialog: body text shown when the page address is not supported"
+	},
+	"nativeErrorTitle": {
+		"message": "デスクトップアプリから正常な応答がありません",
+		"description": "Failure dialog: heading shown when the desktop app does not respond or reports an error"
+	},
+	"nativeErrorDesc": {
+		"message": "デスクトップアプリが応答しないか、エラーを報告しました。デスクトップアプリがインストールされていることを確認してから、もう一度お試しください。",
+		"description": "Failure dialog: body text asking the user to check that the desktop app is installed"
+	},
+	"failureDialogCloseBtn": {
+		"message": "閉じる",
+		"description": "Failure dialog: close button label"
+	},
+	"downloadBtnLabel": {
+		"message": "ダウンロード",
+		"description": "Floating button: label"
+	},
+	"watchBtnTitle": {
+		"message": "iDownerGoでダウンロード",
+		"description": "Watch page button: tooltip and accessible name"
 	}
 }

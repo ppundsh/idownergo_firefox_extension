@@ -1,0 +1,140 @@
+# Checks a signed tag and creates a DRAFT release; the maintainer publishes it.
+#
+#   build    read-only token: tag signature, release files, upload, then tests
+#   publish  contents: write: runs no project code, attaches the uploaded files to the draft
+#
+# test/release-workflow.test.mjs checks the rules this file has to follow.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # The tests of install_host.bat only run on Windows.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify that the tag is an annotated tag signed by a release approver
+        shell: pwsh
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if ($env:TAG -cnotmatch '\Av(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}\z') { throw "the tag must be vX.Y.Z" }
+          $gpg = 'C:\Program Files\Git\usr\bin\gpg.exe'
+          git fetch --force origin "refs/tags/${env:TAG}:refs/tags/${env:TAG}"
+          if ($LASTEXITCODE -ne 0) { throw "cannot fetch tag $env:TAG" }
+          if ((git cat-file -t "refs/tags/$env:TAG") -ne 'tag') { throw "$env:TAG is not an annotated tag" }
+          $commit = git rev-parse --verify "refs/tags/$env:TAG^{commit}"
+          if (-not $commit -or $commit -ne (git rev-parse --verify HEAD)) { throw "$env:TAG is not the commit that was checked out" }
+          Invoke-WebRequest "https://github.com/${env:OWNER}.gpg" -OutFile "$env:RUNNER_TEMP/owner.gpg"
+          & $gpg --batch --import "$env:RUNNER_TEMP/owner.gpg"
+          $raw = @(git -c gpg.program="$gpg" verify-tag --raw $env:TAG 2>&1 | ForEach-Object { "$_" })
+          if ($LASTEXITCODE -ne 0) { throw "tag signature invalid`n$($raw -join "`n")" }
+          # Only whole status lines count: other lines contain the user ID, which the key owner chooses.
+          # The first field is the fingerprint of the key that signed, which may be a subkey. "!" makes
+          # gpg export exactly that key instead of choosing one.
+          $valid = @($raw | Where-Object { $_.StartsWith('[GNUPG:] VALIDSIG ', 'Ordinal') })
+          if ($valid.Count -ne 1 -or $valid[0] -cnotmatch '\A\[GNUPG:\] VALIDSIG ([0-9A-F]{40}) ') {
+            throw "expected exactly one valid signature on $env:TAG`n$($raw -join "`n")"
+          }
+          $fpr = $Matches[1]
+          $ssh = @("$(& $gpg --export-ssh-key "$fpr!")" -split '\s+' | Where-Object { $_ })
+          if ($ssh.Count -lt 2) { throw "cannot export the public key of $fpr" }
+          # The first three fields must be equal, so comments, empty lines and partial keys never match.
+          $approved = @(Get-Content -LiteralPath assets/release-approvers.pub | Where-Object {
+            $field = $_.Trim() -split '\s+'
+            $field[0] -ceq 'openpgp' -and $field[1] -ceq $ssh[0] -and $field[2] -ceq $ssh[1]
+          })
+          if ($approved.Count -eq 0) {
+            throw "tag signed by $fpr, which is not a release approver"
+          }
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          package-manager-cache: false
+
+      - name: Verify versions, update link and xpi content
+        shell: pwsh
+        run: node scripts/verify-release.mjs $env:TAG
+
+      # Uploaded before npm packages and tests run: they could change files in the workspace.
+      # The publish job needs this whole job to succeed, so failing tests still prevent a release.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: release
+          path: |
+            release/idownergo-firefox.xpi
+            release/install_host.bat
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Install development packages
+        shell: pwsh
+        run: npm ci --ignore-scripts
+
+      - name: Test
+        shell: pwsh
+        run: node scripts/check.mjs full
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      REPO: ${{ github.repository }}
+    steps:
+      # By ID: an artifact that replaced the verified one would have another ID.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: release
+
+      - name: Create draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob dotglob
+          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$ ]]; then
+            echo "the tag must be vX.Y.Z" >&2
+            exit 1
+          fi
+          expected=(release/idownergo-firefox.xpi release/install_host.bat)
+          files=(release/*)
+          if [[ "${files[*]}" != "${expected[*]}" ]]; then
+            echo "unexpected files: ${files[*]}" >&2
+            exit 1
+          fi
+          for file in "${expected[@]}"; do
+            if [[ ! -f "$file" || -L "$file" ]]; then
+              echo "not a regular file: $file" >&2
+              exit 1
+            fi
+          done
+          gh release create "$TAG" --repo "$REPO" --draft --verify-tag --title "iDownerGo Firefox Extension $TAG" --notes '' "${expected[@]}"

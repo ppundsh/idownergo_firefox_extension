@@ -13,6 +13,9 @@ const THEME = Object.freeze({
     iconUrl: DOWNLOAD_SVG_DATA_URL,
     dlNormalColor: "#FA8A03",
     dlHoveredColor: "#fa9b26",
+    // Darker than the page button: white text needs a contrast of 4.5:1.
+    dialogDlNormalColor: "#B45309",
+    dialogDlHoveredColor: "#92400E",
     productUrl: "https://download.idownergo.com/idownergo.exe",
     productUrlMac: "https://download.idownergo.com/idownergo.dmg"
 });
@@ -53,36 +56,21 @@ function getMessage(key, fallback) {
     }
 }
 
-function launchNativeApp(targetUrl, callback) {
-    const urlToOpen = targetUrl || window.location.href;
-    if (!urlToOpen) {
-        if (callback) callback(false);
-        return false;
+// Resolves to null on success, otherwise to a failure code.
+async function launchNativeApp(targetUrl) {
+    try {
+        const response = await browser.runtime.sendMessage({ type: "openUrl", url: targetUrl });
+        if (response && (response.status === "ok" || response.success === true)) return null;
+        return response?.message ?? "native_error";
+    } catch (_) {
+        // The background script cannot be reached, for example after the extension was updated.
+        return "native_error";
     }
-
-    browser.runtime
-        .sendMessage({
-            type: "openUrl",
-            url: urlToOpen
-        })
-        .then((response) => {
-            if (callback) {
-                callback(Boolean(response && (response.status === "ok" || response.success === true)));
-            }
-        })
-        .catch(() => {
-            if (callback) callback(false);
-        });
-
-    return true;
 }
 
-function handleDownloadClick() {
-    launchNativeApp(window.location.href, (success) => {
-        if (!success) {
-            showInstallDialog();
-        }
-    });
+async function handleDownloadClick() {
+    const failureCode = await launchNativeApp(window.location.href);
+    if (failureCode !== null) showFailureDialog(failureCode);
 }
 
 function repositionFloatingBtns() {
@@ -150,6 +138,8 @@ function createDlBtn(customClickHandler) {
 
     if (!document.body) return;
 
+    const label = getMessage("downloadBtnLabel", "Download");
+
     const btn = document.createElement("button");
     btn.id = btnId;
     btn.type = "button";
@@ -159,11 +149,11 @@ function createDlBtn(customClickHandler) {
 
     const iconImg = document.createElement("img");
     iconImg.src = THEME.iconUrl;
-    iconImg.alt = "Download";
+    iconImg.alt = label;
     iconSpan.appendChild(iconImg);
 
     const labelSpan = document.createElement("span");
-    labelSpan.textContent = "Download";
+    labelSpan.textContent = label;
 
     btn.appendChild(iconSpan);
     btn.appendChild(labelSpan);
@@ -173,106 +163,227 @@ function createDlBtn(customClickHandler) {
     repositionFloatingBtns();
 }
 
-function showInstallDialog() {
-    const overlayId = nsId("itdl-install-overlay");
-    if (document.getElementById(overlayId) || !document.body) return;
+// Unknown codes get the general error text.
+function failureText(code) {
+    if (code === "invalid_url") {
+        return {
+            title: getMessage("invalidUrlTitle", "Page Not Supported"),
+            desc: getMessage("invalidUrlDesc", "This page address cannot be sent to the desktop application.")
+        };
+    }
+    if (code === "not_found") {
+        return {
+            title: getMessage("installDialogTitle", "Desktop App Not Installed"),
+            desc: getMessage("installDialogDesc", "Please install the desktop application to start downloading.")
+        };
+    }
+    return {
+        title: getMessage("nativeErrorTitle", "No Successful Response from the Desktop App"),
+        desc: getMessage(
+            "nativeErrorDesc",
+            "The desktop application did not respond or reported an error. " +
+                "Please make sure it is installed, then try again."
+        )
+    };
+}
 
+function createInstallerLink() {
     const platform = detectPlatform();
     const candidateUrl = platform === "mac" && THEME.productUrlMac ? THEME.productUrlMac : THEME.productUrl;
-    if (!isAllowedInstallerUrl(candidateUrl)) {
-        return;
-    }
-
-    const overlay = document.createElement("div");
-    overlay.id = overlayId;
-    overlay.style.cssText =
-        "position:fixed;top:0;left:0;width:100%;height:100%;" +
-        "background:rgba(0,0,0,0.6);z-index:100000;display:flex;" +
-        "align-items:center;justify-content:center;";
-
-    const modal = document.createElement("div");
-    modal.style.cssText =
-        "background:#fff;border-radius:16px;padding:32px 40px;" +
-        "min-width:340px;max-width:420px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,0.3);" +
-        'font-family:"Roboto","Arial",sans-serif;';
-
-    const iconBox = document.createElement("div");
-    iconBox.style.cssText =
-        "width:48px;height:48px;margin:0 auto 16px;border-radius:50%;background:#FFF0E0;display:flex;align-items:center;justify-content:center;";
-    const iconImg = document.createElement("img");
-    iconImg.src = THEME.iconUrl;
-    iconImg.alt = "iDownerGo";
-    iconImg.style.cssText = "width:28px;height:28px;";
-    iconBox.appendChild(iconImg);
-
-    const titleEl = document.createElement("h2");
-    titleEl.textContent = getMessage("installDialogTitle", "Desktop App Not Installed");
-    titleEl.style.cssText = "margin:0 0 8px;font-size:20px;color:#333;";
-
-    const descEl = document.createElement("p");
-    descEl.textContent = getMessage(
-        "installDialogDesc",
-        "Please install the desktop application to start downloading."
-    );
-    descEl.style.cssText = "margin:0 0 24px;font-size:14px;color:#666;line-height:1.5;";
+    if (!isAllowedInstallerUrl(candidateUrl)) return null;
 
     const downloadLink = document.createElement("a");
     downloadLink.href = candidateUrl;
     downloadLink.target = "_blank";
     downloadLink.rel = "noopener noreferrer";
     downloadLink.textContent = getMessage("installDialogDownloadBtn", "Download Installer");
-    downloadLink.style.cssText =
-        "flex:1;padding:10px 20px;" +
-        "background:" + THEME.dlNormalColor + ";color:#fff;border-radius:20px;" +
-        "font-size:14px;text-decoration:none;cursor:pointer;text-align:center;white-space:nowrap;";
-    downloadLink.addEventListener("mouseover", function () {
-        this.style.backgroundColor = THEME.dlHoveredColor;
-    });
-    downloadLink.addEventListener("mouseout", function () {
-        this.style.backgroundColor = THEME.dlNormalColor;
-    });
+    downloadLink.className = "itdl-dialog-install";
+    return downloadLink;
+}
+
+// `!important` and the id keep the page's styles from hiding the text or the focus ring.
+// The dialog covers the page and is the shade; the browser's own look of <dialog> is reset.
+function failureDialogCss(dialogId) {
+    return `
+    #${dialogId} {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background-color: rgba(0, 0, 0, 0.6) !important;
+    }
+    #${dialogId}[open] { display: flex !important; }
+    #${dialogId}::backdrop { background-color: transparent !important; }
+
+    #${dialogId} .itdl-dialog-panel {
+        margin: auto !important;
+        padding: 32px 40px !important;
+        min-width: 340px !important;
+        max-width: 420px !important;
+        background-color: #fff !important;
+        border-radius: 16px !important;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3) !important;
+        font-family: "Roboto", "Arial", sans-serif !important;
+        text-align: center !important;
+        outline: none !important;
+    }
+    #${dialogId} .itdl-dialog-icon {
+        width: 48px !important;
+        height: 48px !important;
+        margin: 0 auto 16px !important;
+        border-radius: 50% !important;
+        background-color: #FFF0E0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    #${dialogId} .itdl-dialog-icon img {
+        width: 28px !important;
+        height: 28px !important;
+        background-color: transparent !important;
+    }
+    #${dialogId} h2 {
+        margin: 0 0 8px !important;
+        font-size: 20px !important;
+        color: #333 !important;
+        background-color: transparent !important;
+    }
+    #${dialogId} p {
+        margin: 0 0 24px !important;
+        font-size: 14px !important;
+        line-height: 1.5 !important;
+        color: #666 !important;
+        background-color: transparent !important;
+    }
+    #${dialogId} .itdl-dialog-actions {
+        display: flex !important;
+        gap: 12px !important;
+        justify-content: center !important;
+        background-color: transparent !important;
+    }
+    #${dialogId} .itdl-dialog-close,
+    #${dialogId} .itdl-dialog-install {
+        flex: 1 !important;
+        padding: 10px 20px !important;
+        border-radius: 20px !important;
+        font-size: 14px !important;
+        text-align: center !important;
+        text-decoration: none !important;
+        white-space: nowrap !important;
+        cursor: pointer !important;
+    }
+    #${dialogId} .itdl-dialog-close {
+        border: 1px solid #767676 !important;
+        color: #595959 !important;
+        background-color: transparent !important;
+    }
+    #${dialogId} .itdl-dialog-close:hover {
+        border-color: #595959 !important;
+        color: #333 !important;
+    }
+    #${dialogId} .itdl-dialog-install {
+        color: #fff !important;
+        background-color: ${THEME.dialogDlNormalColor} !important;
+    }
+    #${dialogId} .itdl-dialog-install:hover { background-color: ${THEME.dialogDlHoveredColor} !important; }
+    #${dialogId} .itdl-dialog-close:focus-visible,
+    #${dialogId} .itdl-dialog-install:focus-visible {
+        outline: 3px solid #333 !important;
+        outline-offset: 2px !important;
+    }
+    `;
+}
+
+// Returns whether the dialog is shown. An open dialog is replaced so that the latest reason is visible.
+function showFailureDialog(code) {
+    if (!document.body) return false;
+    const dialogId = nsId("itdl-install-overlay");
+    const previous = document.getElementById(dialogId);
+    // Closing gives the focus back to the page first, so that the new dialog returns it to the same place.
+    if (previous?.open) previous.close();
+    previous?.remove();
+
+    const { title, desc } = failureText(code);
+    const installerLink = code === "not_found" ? createInstallerLink() : null;
+
+    const dialog = document.createElement("dialog");
+    dialog.id = dialogId;
+
+    const styleEl = document.createElement("style");
+    styleEl.textContent = failureDialogCss(dialogId);
+
+    const panel = document.createElement("div");
+    panel.className = "itdl-dialog-panel";
+    // Takes the focus after a click on the text. It would go to the page's body otherwise, and so would the keys.
+    panel.tabIndex = -1;
+
+    const iconBox = document.createElement("div");
+    iconBox.className = "itdl-dialog-icon";
+    const iconImg = document.createElement("img");
+    iconImg.src = THEME.iconUrl;
+    iconImg.alt = "";
+    iconBox.appendChild(iconImg);
+
+    const titleEl = document.createElement("h2");
+    titleEl.id = nsId("itdl-dialog-title");
+    titleEl.textContent = title;
+    dialog.setAttribute("aria-labelledby", titleEl.id);
+
+    const descEl = document.createElement("p");
+    descEl.id = nsId("itdl-dialog-desc");
+    descEl.textContent = desc;
+    dialog.setAttribute("aria-describedby", descEl.id);
 
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
-    closeBtn.textContent = getMessage("installDialogCloseBtn", "Close");
-    closeBtn.style.cssText =
-        "flex:1;padding:10px 20px;" +
-        "background:none;border:1px solid #ddd;color:#999;border-radius:20px;" +
-        "font-size:14px;cursor:pointer;text-align:center;white-space:nowrap;";
-    closeBtn.addEventListener("click", () => {
-        overlay.remove();
-    });
-    closeBtn.addEventListener("mouseover", function () {
-        this.style.borderColor = "#999";
-        this.style.color = "#666";
-    });
-    closeBtn.addEventListener("mouseout", function () {
-        this.style.borderColor = "#ddd";
-        this.style.color = "#999";
-    });
+    closeBtn.className = "itdl-dialog-close";
+    closeBtn.autofocus = true;
+    closeBtn.textContent = getMessage(
+        code === "not_found" ? "installDialogCloseBtn" : "failureDialogCloseBtn",
+        "Close"
+    );
+    closeBtn.addEventListener("click", () => dialog.close());
 
     const actionsRow = document.createElement("div");
-    actionsRow.style.cssText = "display:flex;gap:12px;justify-content:center;";
+    actionsRow.className = "itdl-dialog-actions";
     actionsRow.appendChild(closeBtn);
-    actionsRow.appendChild(downloadLink);
+    if (installerLink) actionsRow.appendChild(installerLink);
 
-    modal.appendChild(iconBox);
-    modal.appendChild(titleEl);
-    modal.appendChild(descEl);
-    modal.appendChild(actionsRow);
+    panel.appendChild(iconBox);
+    panel.appendChild(titleEl);
+    panel.appendChild(descEl);
+    panel.appendChild(actionsRow);
 
-    overlay.appendChild(modal);
-    overlay.addEventListener("click", (event) => {
-        if (event.target === overlay) {
-            overlay.remove();
-        }
+    dialog.appendChild(styleEl);
+    dialog.appendChild(panel);
+    dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
     });
+    // Also fired when the browser closes the dialog, for example with Esc.
+    dialog.addEventListener("close", () => dialog.remove());
+    // Keeps the page's shortcuts from running. Listeners of the page in the capture phase still see the keys.
+    for (const type of ["keydown", "keypress", "keyup"]) {
+        dialog.addEventListener(type, (event) => event.stopPropagation());
+    }
 
-    document.body.appendChild(overlay);
+    document.body.appendChild(dialog);
+    try {
+        dialog.showModal();
+    } catch (_) {
+        // Handled below: the dialog is not open.
+    }
+    if (!dialog.open) dialog.remove();
+    return dialog.open;
 }
 
 browser.runtime.onMessage.addListener((message) => {
-    if (message && message.type === "showInstallModal") {
-        showInstallDialog();
+    // The background script uses the toolbar badge unless this reply confirms the dialog.
+    if (message && message.type === "showFailure") {
+        return Promise.resolve({ shown: showFailureDialog(message.code) });
     }
 });
