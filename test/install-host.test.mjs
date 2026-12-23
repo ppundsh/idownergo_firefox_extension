@@ -41,6 +41,9 @@ function setUp() {
     const system32 = join(systemRoot, "System32");
     mkdirSync(system32, { recursive: true });
     copyFileSync(join(process.env.SystemRoot, "System32", "chcp.com"), join(system32, "chcp.com"));
+    // node.exe stands in for reg.exe, and Node 26.15 aborts at start when it cannot load
+    // rsaenh.dll from %SystemRoot%\System32.
+    copyFileSync(join(process.env.SystemRoot, "System32", "rsaenh.dll"), join(system32, "rsaenh.dll"));
     const reg = join(system32, "reg.exe");
     try {
         linkSync(process.execPath, reg);
